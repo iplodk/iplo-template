@@ -1,0 +1,19 @@
+{
+  "name": "@iplo/demo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Demo site (Møller Tømrer & Byg) used to test and preview the template. Not a customer.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@iplo/template": "file:..",
+    "astro": "^7.3.8"
+  }
+}

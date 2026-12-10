@@ -1,0 +1,67 @@
+---
+import BaseLayout from '@iplo/template/layouts/BaseLayout.astro';
+import Hero from '@iplo/template/components/sections/Hero.astro';
+import TrustBadges from '@iplo/template/components/sections/TrustBadges.astro';
+import ServicesGrid from '@iplo/template/components/sections/ServicesGrid.astro';
+import ProjectShowcase from '@iplo/template/components/sections/ProjectShowcase.astro';
+import Reviews from '@iplo/template/components/sections/Reviews.astro';
+import QuoteForm from '@iplo/template/components/sections/QuoteForm.astro';
+import { toemrerConfig } from '../data/toemrer';
+---
+
+<BaseLayout config={toemrerConfig}>
+  <!-- Hero med håndværkerfoto og direkte tilbud/opkald CTA (uden unødvendige pill tags eller åbningstidsbokse) -->
+  <Hero
+    title={toemrerConfig.company.name}
+    tagline={toemrerConfig.company.tagline}
+    phone={toemrerConfig.company.phone}
+    primaryAction={toemrerConfig.company.primaryAction}
+    quoteUrl={toemrerConfig.company.quoteUrl}
+    imageUrl="/img/toemrer/hero.jpg"
+    imageAlt="Møller Tømrer & Byg udfører præcisionsarbejde på byggeplads"
+    layout="split"
+    imageShape="standard"
+  />
+
+  <!-- Tryghedsbjælke: Byg Garanti, fast pris, ingen forudbetaling og lokalkendskab -->
+  {toemrerConfig.trustBadges && (
+    <TrustBadges badges={toemrerConfig.trustBadges} />
+  )}
+
+  <!-- Ydelses-grid med kernekompetencer og punktlister -->
+  {toemrerConfig.services && (
+    <ServicesGrid
+      services={toemrerConfig.services}
+      title="Kerneydelser & Tømrerarbejde"
+      intro="Vi udfører alt inden for traditionelt og moderne tømrerarbejde med fokus på holdbare materialer, ordentlige aftaler og godt håndværk."
+      id="ydelser"
+    />
+  )}
+
+  <!-- Udførte byggeprojekter med fotos, lokation og specifikationer -->
+  {toemrerConfig.projects && (
+    <ProjectShowcase
+      projects={toemrerConfig.projects}
+      title="Udførte byggeprojekter"
+      intro="Et udpluk af vores nyligt afsluttede projekter for boligejere i Vejle og Trekantområdet."
+      id="projekter"
+    />
+  )}
+
+  <!-- Kundeanmeldelser fra boligejere -->
+  {toemrerConfig.reviews && (
+    <Reviews
+      reviews={toemrerConfig.reviews}
+      title="Hvad siger bygherrerne?"
+      id="anmeldelser"
+    />
+  )}
+
+  <!-- Tilbudsformular med 24t svarløfte (uforpligtende prisoverslag) -->
+  <QuoteForm
+    phone={toemrerConfig.company.phone}
+    title="Få et uforpligtende tilbud på din opgave"
+    intro="Beskriv projektet i korte træk, så vender vi tilbage med et prisoverslag inden for 24 timer på hverdage."
+    id="tilbud"
+  />
+</BaseLayout>
