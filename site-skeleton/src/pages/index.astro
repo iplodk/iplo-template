@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@iplo/template/layouts/BaseLayout.astro';
+import AnnouncementBanner from '@iplo/template/components/sections/AnnouncementBanner.astro';
+import Hero from '@iplo/template/components/sections/Hero.astro';
+import PriceList from '@iplo/template/components/sections/PriceList.astro';
+import PracticalInfo from '@iplo/template/components/sections/PracticalInfo.astro';
+import { bannerText } from '../data/editable';
+import { siteConfig } from '../data/site';
+---
+
+<BaseLayout config={siteConfig}>
+  <AnnouncementBanner slot="banner" text={bannerText ?? ''} />
+  <Hero
+    title={siteConfig.company.name}
+    tagline={siteConfig.company.tagline}
+    phone={siteConfig.company.phone}
+    primaryAction={siteConfig.company.primaryAction}
+    schedule={siteConfig.schedule}
+  />
+  <PriceList groups={siteConfig.priceGroups ?? []} title="Priser" id="priser" />
+  <PracticalInfo
+    points={siteConfig.practicalPoints ?? []}
+    address={siteConfig.company.address}
+    phone={siteConfig.company.phone}
+    cvr={siteConfig.company.cvr}
+    id="praktisk"
+  />
+</BaseLayout>

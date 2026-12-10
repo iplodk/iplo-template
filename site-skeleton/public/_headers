@@ -1,0 +1,31 @@
+# Cloudflare Pages security headers. Rules apply in order and are merged, so
+# the /admin rules below first detach the public CSP and Referrer-Policy and
+# then set their own. Details and reasoning: docs/sikkerhed.md
+
+# Public site. The CSP is looser than /admin on purpose: Astro inlines one small
+# script and a style block, and the template loads Google Fonts and a Google Maps
+# embed (only after a click).
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), microphone=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+# Editor. Everything is served from our own origin. 'unsafe-inline' for styles
+# is needed by Sveltia's UI; 'wasm-unsafe-eval' only by its image optimiser on upload.
+# If you use Sveltia CMS Additions, add the worker origin twice to connect-src
+# (https://... and wss://...). See docs/sikkerhed.md.
+/admin
+/admin/*
+  ! Content-Security-Policy
+  ! Referrer-Policy
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self' data: https://api.github.com; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+# Hashed assets never change, so they can be cached.
+/admin/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,9 @@
+{
+  "groups": [
+    {
+      "title": "Priser",
+      "defaultExpanded": true,
+      "items": [{ "name": "Eksempel", "price": "100 kr." }]
+    }
+  ]
+}

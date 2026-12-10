@@ -1,0 +1,21 @@
+{
+  "name": "site-KUNDE",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "admin": "iplo-build-admin .",
+    "dev": "npm run admin && astro dev",
+    "build": "npm run admin && astro build",
+    "preview": "astro preview",
+    "test": "node --test \"test/*.test.mjs\"",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@iplo/template": "git+https://github.com/iplodk/iplo-template.git#v0.1.0",
+    "astro": "^7.3.8"
+  }
+}

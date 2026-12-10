@@ -1,0 +1,4 @@
+# Everything needs review from the owner. "Require review from Code Owners"
+# is only enforced when a ruleset/branch protection is active on main
+# (see docs/sikkerhed.md for what GitHub Free allows on private repos).
+* @MadsMMP

@@ -1,0 +1,12 @@
+{
+  "summary": "Mandag–fredag 9:00–17:00",
+  "days": [
+    { "dayShort": "Man", "isOpen": true, "hours": "09:00 - 17:00" },
+    { "dayShort": "Tir", "isOpen": true, "hours": "09:00 - 17:00" },
+    { "dayShort": "Ons", "isOpen": true, "hours": "09:00 - 17:00" },
+    { "dayShort": "Tor", "isOpen": true, "hours": "09:00 - 17:00" },
+    { "dayShort": "Fre", "isOpen": true, "hours": "09:00 - 17:00" },
+    { "dayShort": "Lør", "isOpen": false },
+    { "dayShort": "Søn", "isOpen": false }
+  ]
+}
