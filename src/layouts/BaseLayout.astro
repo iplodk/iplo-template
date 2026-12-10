@@ -1,0 +1,99 @@
+---
+import '../styles/base.css';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import type { CustomerSiteConfig } from '../types/site';
+
+interface Props {
+  config: CustomerSiteConfig;
+}
+
+const { config } = Astro.props;
+const { meta, theme, company, schedule } = config;
+
+// Opbyg Google Fonts link ud fra typografi-tokens
+const fontsUrl = `https://fonts.googleapis.com/css2?family=${theme.fontHeadingFamily}&family=${theme.fontBodyFamily}&display=swap`;
+---
+
+<!DOCTYPE html>
+<html lang={meta.lang || 'da'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Google Fonts med preconnect for højeste hastighed -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href={fontsUrl} rel="stylesheet" />
+
+    <!-- Injektion af Design Tokens som CSS Custom Properties i :root -->
+    <style define:vars={{
+      'color-paper': theme.colorPaper,
+      'color-surface': theme.colorSurface,
+      'color-dark': theme.colorDark,
+      'color-text': theme.colorText,
+      'color-text-muted': theme.colorTextMuted,
+      'color-text-on-dark': theme.colorTextOnDark,
+      'color-accent': theme.colorAccent,
+      'color-accent-text': theme.colorAccentText,
+      'font-heading': theme.fontHeading,
+      'font-body': theme.fontBody,
+      'radius-base': theme.radiusBase,
+      'radius-image': theme.radiusImage || theme.radiusBase,
+    }}>
+      :root {
+        --color-paper: var(--color-paper);
+        --color-surface: var(--color-surface);
+        --color-dark: var(--color-dark);
+        --color-text: var(--color-text);
+        --color-text-muted: var(--color-text-muted);
+        --color-text-on-dark: var(--color-text-on-dark);
+        --color-accent: var(--color-accent);
+        --color-accent-text: var(--color-accent-text);
+        --font-heading: var(--font-heading);
+        --font-body: var(--font-body);
+        --radius-base: var(--radius-base);
+        --radius-image: var(--radius-image);
+
+        /* Faste spacing tokens */
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 1rem;
+        --space-4: 1.5rem;
+        --space-5: 2.5rem;
+        --space-6: 4rem;
+        --space-8: 6rem;
+      }
+    </style>
+  </head>
+  <body>
+    <slot name="banner" />
+    <Header
+      companyName={company.name}
+      bookingUrl={company.bookingUrl}
+      quoteUrl={company.quoteUrl}
+      phone={company.phone}
+      primaryAction={company.primaryAction}
+      i18n={config.i18n}
+      navLinks={config.navLinks}
+    />
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <Footer
+      companyName={company.name}
+      cvr={company.cvr}
+      phone={company.phone}
+      address={company.address}
+      schedule={schedule}
+      bookingUrl={company.bookingUrl}
+      quoteUrl={company.quoteUrl}
+      primaryAction={company.primaryAction}
+    />
+  </body>
+</html>

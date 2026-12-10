@@ -1,0 +1,91 @@
+---
+import type { ReviewItem } from '../../types/site';
+
+interface Props {
+  reviews: ReviewItem[];
+  title?: string;
+  id?: string;
+}
+
+const {
+  reviews,
+  title = "Det siger kunderne",
+  id = "anmeldelser"
+} = Astro.props;
+---
+
+<section id={id} class="section-padding reviews-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>{title}</h2>
+    </div>
+
+    <div class="reviews-grid">
+      {reviews.map((item) => (
+        <blockquote class="review-card">
+          <p class="review-quote">“{item.quote}”</p>
+          <footer class="review-author">
+            <cite class="author-name">{item.author}</cite>
+            {item.service && <span class="author-service">{item.service}</span>}
+          </footer>
+        </blockquote>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .reviews-section {
+    background-color: var(--color-surface);
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: var(--space-5, 3rem);
+  }
+
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 340px));
+    justify-content: center;
+    gap: 2rem;
+  }
+
+  .review-card {
+    background-color: var(--color-paper);
+    padding: 2rem;
+    border-radius: var(--radius-base, 12px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .review-quote {
+    font-size: 1.15rem;
+    line-height: 1.55;
+    font-style: italic;
+    color: var(--color-text);
+  }
+
+  .review-author {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    padding-top: 1rem;
+  }
+
+  .author-name {
+    font-weight: 700;
+    font-style: normal;
+    font-size: 1.05rem;
+  }
+
+  .author-service {
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+  }
+</style>

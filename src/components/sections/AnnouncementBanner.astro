@@ -1,0 +1,32 @@
+---
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+{
+  text.trim() && (
+    <div class="announcement-banner" role="region" aria-label="Meddelelse">
+      <p>{text}</p>
+    </div>
+  )
+}
+
+<style>
+  .announcement-banner {
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+    text-align: center;
+    padding: 0.7rem 1.25rem;
+  }
+
+  .announcement-banner p {
+    margin: 0 auto;
+    max-width: 70ch;
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+</style>

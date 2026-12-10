@@ -1,0 +1,180 @@
+---
+import OpeningHours from '../sections/OpeningHours.astro';
+import type { OpeningHoursConfig } from '../../types/site';
+
+interface Props {
+  companyName: string;
+  cvr: string;
+  phone: string;
+  address: {
+    street: string;
+    postalCode: string;
+    city: string;
+  };
+  schedule?: OpeningHoursConfig;
+  bookingUrl?: string;
+  quoteUrl?: string;
+  primaryAction: 'booking' | 'call' | 'quote';
+}
+
+const {
+  companyName,
+  cvr,
+  phone,
+  address,
+  schedule,
+  bookingUrl,
+  quoteUrl = '#tilbud',
+  primaryAction
+} = Astro.props;
+
+const cleanPhone = phone.replace(/\s+/g, '');
+---
+
+<footer class="site-footer">
+  <div class="container footer-container">
+    <div class="footer-col brand-col">
+      <h3 class="footer-brand">{companyName}</h3>
+      <p class="footer-address">
+        {address.street}<br />
+        {address.postalCode} {address.city}
+      </p>
+      <p class="footer-contact">
+        Tlf: <a href={`tel:${cleanPhone}`}>{phone}</a><br />
+        CVR: {cvr}
+      </p>
+    </div>
+
+    {schedule && (
+      <div class="footer-col schedule-col">
+        <OpeningHours schedule={schedule} variant="list" caption="Åbningstider" />
+      </div>
+    )}
+
+    <div class="footer-col legal-col">
+      <h4 class="col-title">Privatliv & Tryghed</h4>
+      <p class="privacy-text">
+        Denne hjemmeside bruger ingen tracking-cookies. Vi respekterer dit privatliv, og du behøver derfor ikke klikke et cookiebanner væk.
+      </p>
+      <p class="copyright">
+        © {new Date().getFullYear()} {companyName}. Alle rettigheder forbeholdes.
+      </p>
+    </div>
+  </div>
+
+  <!-- Mobil fast knap i bunden -->
+  <div class="mobile-sticky-bar" aria-hidden="true">
+    {primaryAction === 'quote' ? (
+      <a href={quoteUrl} class="sticky-btn">
+        Indhent tilbud
+      </a>
+    ) : primaryAction === 'booking' && bookingUrl ? (
+      <a href={bookingUrl} class="sticky-btn">
+        Book tid online
+      </a>
+    ) : (
+      <a href={`tel:${cleanPhone}`} class="sticky-btn">
+        Ring {phone}
+      </a>
+    )}
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background-color: var(--color-dark);
+    color: var(--color-text-on-dark, #ffffff);
+    padding-top: clamp(3.5rem, 6vw, 5rem);
+    padding-bottom: clamp(5rem, 7vw, 6rem);
+    margin-top: auto;
+  }
+
+  .footer-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 260px));
+    gap: 3rem;
+  }
+
+  .footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .footer-brand {
+    font-size: 1.4rem;
+    color: inherit;
+    margin-bottom: 0.25rem;
+  }
+
+  .col-title {
+    font-size: 1.15rem;
+    color: inherit;
+    margin-bottom: 0.25rem;
+  }
+
+  .footer-address, .footer-contact, .privacy-text, .copyright {
+    font-size: 0.95rem;
+    opacity: 0.85;
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
+
+  .schedule-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .schedule-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .schedule-item:last-child {
+    border-bottom: none;
+  }
+
+  .copyright {
+    margin-top: 1.5rem;
+    font-size: 0.85rem;
+    opacity: 0.65;
+  }
+
+  /* Mobil fast bjælke */
+  .mobile-sticky-bar {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: var(--color-paper);
+    padding: 0.75rem 1rem;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+    z-index: 99;
+  }
+
+  .sticky-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    background-color: var(--color-accent);
+    color: var(--color-accent-text, #ffffff);
+    font-weight: 700;
+    font-size: 1.05rem;
+    border-radius: var(--radius-base, 8px);
+    text-decoration: none;
+  }
+
+  @media (max-width: 768px) {
+    .mobile-sticky-bar {
+      display: block;
+    }
+  }
+</style>

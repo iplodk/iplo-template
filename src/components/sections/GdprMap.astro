@@ -1,0 +1,136 @@
+---
+interface Props {
+  address: string;
+  postalCode: string;
+  city: string;
+  title?: string;
+}
+
+const {
+  address,
+  postalCode,
+  city,
+  title = "Find vej til klinikken"
+} = Astro.props;
+
+const fullAddress = `${address}, ${postalCode} ${city}`;
+const encodedAddress = encodeURIComponent(fullAddress);
+const mapEmbedUrl = `https://www.google.com/maps?q=${encodedAddress}&output=embed`;
+---
+
+<div class="gdpr-map-container" data-map-url={mapEmbedUrl} data-map-title={title}>
+  <div class="map-placeholder">
+    <div class="placeholder-content">
+      <h3>{title}</h3>
+      <p class="address-text">{fullAddress}</p>
+      <button type="button" class="load-map-btn" aria-label={`Vis Google Maps kort for ${fullAddress}`}>
+        <svg class="map-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+        <span>Vis kort (Google Maps)</span>
+      </button>
+      <span class="privacy-note">Kortet indlæses først når du trykker for at beskytte dit privatliv.</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Kører kun ved klik på den specifikke knap - sætter iframe dynamisk
+  document.querySelectorAll('.gdpr-map-container').forEach(container => {
+    const btn = container.querySelector('.load-map-btn');
+    if (!btn) return;
+
+    btn.addEventListener('click', () => {
+      const url = container.getAttribute('data-map-url');
+      const title = container.getAttribute('data-map-title') || 'Google Maps';
+      if (!url) return;
+
+      const iframe = document.createElement('iframe');
+      iframe.setAttribute('src', url);
+      iframe.setAttribute('title', title);
+      iframe.setAttribute('width', '100%');
+      iframe.setAttribute('height', '100%');
+      iframe.setAttribute('style', 'border:0;');
+      iframe.setAttribute('loading', 'lazy');
+      iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+
+      container.innerHTML = '';
+      container.appendChild(iframe);
+    }, { once: true });
+  });
+</script>
+
+<style>
+  .gdpr-map-container {
+    width: 100%;
+    min-height: 380px;
+    height: 100%;
+    border-radius: var(--radius-base, 8px);
+    overflow: hidden;
+    position: relative;
+    background-color: var(--color-surface);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .map-placeholder {
+    width: 100%;
+    height: 100%;
+    min-height: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    background: radial-gradient(circle at center, var(--color-surface) 0%, rgba(0, 0, 0, 0.04) 100%);
+  }
+
+  .placeholder-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    max-width: 440px;
+  }
+
+  .address-text {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+
+  .load-map-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background-color: var(--color-dark);
+    color: var(--color-text-on-dark, #ffffff);
+    padding: 0.85rem 1.5rem;
+    border-radius: var(--radius-base, 8px);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  .load-map-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  .map-icon {
+    flex-shrink: 0;
+  }
+
+  .privacy-note {
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+    line-height: 1.3;
+  }
+
+  iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 380px;
+    display: block;
+  }
+</style>

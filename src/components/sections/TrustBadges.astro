@@ -1,0 +1,102 @@
+---
+import type { TrustBadgeItem } from '../../types/site';
+
+interface Props {
+  badges: TrustBadgeItem[];
+}
+
+const { badges } = Astro.props;
+---
+
+<section class="trust-badges-section" aria-label="Garantier og tryghed">
+  <div class="container">
+    <div class="badges-grid">
+      {badges.map((b) => (
+        <div class="badge-card">
+          <div class="badge-icon-wrap" aria-hidden="true">
+            {b.icon === 'shield' && (
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            )}
+            {b.icon === 'tools' && (
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+              </svg>
+            )}
+            {b.icon === 'check' && (
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M8 12l3 3 5-5"/>
+              </svg>
+            )}
+            {b.icon === 'pin' && (
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+            )}
+          </div>
+          <div class="badge-text">
+            <h3 class="badge-title">{b.title}</h3>
+            <p class="badge-desc">{b.description}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .trust-badges-section {
+    background-color: var(--color-surface);
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    padding: 2.25rem 0;
+  }
+
+  .badges-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem 2rem;
+  }
+
+  .badge-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .badge-icon-wrap {
+    color: var(--color-accent);
+    background-color: var(--color-paper);
+    padding: 0.6rem;
+    border-radius: var(--radius-base, 8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  }
+
+  .badge-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .badge-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0;
+    line-height: 1.25;
+  }
+
+  .badge-desc {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    margin-bottom: 0;
+    line-height: 1.4;
+  }
+</style>

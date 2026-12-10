@@ -1,0 +1,210 @@
+---
+import Button from '../ui/Button.astro';
+import type { I18nConfig } from '../../types/site';
+
+interface NavLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  companyName: string;
+  bookingUrl?: string;
+  quoteUrl?: string;
+  phone: string;
+  primaryAction: 'booking' | 'call' | 'quote';
+  i18n?: I18nConfig;
+  navLinks?: NavLink[];
+}
+
+const {
+  companyName,
+  bookingUrl,
+  quoteUrl = '#tilbud',
+  phone,
+  primaryAction,
+  i18n,
+  navLinks
+} = Astro.props;
+
+const cleanPhone = phone.replace(/\s+/g, '');
+
+const defaultNavLinks: NavLink[] = [
+  { label: 'Behandlinger & Priser', href: '#priser' },
+  { label: 'Anmeldelser', href: '#anmeldelser' },
+  { label: 'Praktisk & Find vej', href: '#praktisk' }
+];
+
+const links = navLinks || defaultNavLinks;
+---
+
+<header class="site-header">
+  <div class="container header-container">
+    <div class="header-left">
+      {i18n && i18n.availableLocales.length > 1 && (
+        <nav class="lang-switcher" aria-label="Vælg sprog">
+          {i18n.availableLocales.map((loc, idx) => {
+            const isActive = loc.code === i18n.currentLocale;
+            return (
+              <>
+                {idx > 0 && <span class="lang-divider" aria-hidden="true">/</span>}
+                <a
+                  href={loc.url}
+                  hreflang={loc.code}
+                  class={`lang-link ${isActive ? 'lang-link--active' : ''}`}
+                  aria-current={isActive ? 'page' : undefined}
+                >
+                  {loc.label}
+                </a>
+              </>
+            );
+          })}
+        </nav>
+      )}
+
+      <a href="#" class="brand-link">
+        <span class="brand-name">{companyName}</span>
+      </a>
+    </div>
+
+    <div class="header-right">
+      <nav class="nav-links" aria-label="Hovedmenu">
+        {links.map((link) => (
+          <a href={link.href}>{link.label}</a>
+        ))}
+      </nav>
+
+      <div class="header-cta">
+        {primaryAction === 'quote' ? (
+          <Button href={quoteUrl} variant="accent">
+            Indhent tilbud
+          </Button>
+        ) : primaryAction === 'booking' && bookingUrl ? (
+          <Button href={bookingUrl} variant="accent">
+            Book online
+          </Button>
+        ) : (
+          <Button href={`tel:${cleanPhone}`} variant="accent">
+            Ring {phone}
+          </Button>
+        )}
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    background-color: var(--color-paper);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(8px);
+    background-color: color-mix(in srgb, var(--color-paper) 95%, transparent);
+  }
+
+  .header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 76px;
+    gap: 1.5rem;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  /* Sprogvælger helt til venstre som rene bogstaver */
+  .lang-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+    border-right: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
+    padding-right: 1.1rem;
+  }
+
+  .lang-link {
+    text-decoration: none;
+    color: inherit;
+    padding: 0.15rem 0.25rem;
+    transition: color 0.15s ease;
+  }
+
+  .lang-link:hover {
+    color: var(--color-text);
+  }
+
+  .lang-link--active {
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-accent);
+  }
+
+  .lang-divider {
+    opacity: 0.35;
+    user-select: none;
+    font-size: 0.8rem;
+  }
+
+  .brand-link {
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 1.75rem;
+    align-items: center;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.98rem;
+    color: var(--color-text);
+  }
+
+  .nav-links a:hover {
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 860px) {
+    .nav-links, .header-cta {
+      display: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .header-left {
+      gap: 0.75rem;
+    }
+
+    .lang-switcher {
+      padding-right: 0.75rem;
+      font-size: 0.8rem;
+    }
+  }
+</style>

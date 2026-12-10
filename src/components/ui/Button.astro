@@ -1,0 +1,81 @@
+---
+interface Props {
+  href?: string;
+  variant?: 'accent' | 'outline' | 'subtle';
+  target?: string;
+  rel?: string;
+  class?: string;
+  ariaLabel?: string;
+}
+
+const {
+  href,
+  variant = 'accent',
+  target,
+  rel,
+  class: className = '',
+  ariaLabel,
+} = Astro.props;
+
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  href={href}
+  target={target}
+  rel={rel}
+  aria-label={ariaLabel}
+  class={`btn btn--${variant} ${className}`}
+>
+  <slot />
+</Tag>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 1.05rem;
+    padding: 0.85rem 1.6rem;
+    border-radius: var(--radius-base, 8px);
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
+    min-height: 48px; /* Godkendt touch target størrelse */
+  }
+
+  .btn:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+
+  .btn:active {
+    transform: translateY(0);
+  }
+
+  .btn--accent {
+    background-color: var(--color-accent);
+    color: var(--color-accent-text, #ffffff);
+    border: none;
+  }
+
+  .btn--outline {
+    background-color: transparent;
+    color: inherit;
+    border: 2px solid currentColor;
+  }
+
+  .btn--outline:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  .btn--subtle {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+</style>

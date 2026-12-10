@@ -1,0 +1,143 @@
+---
+import type { ServiceItem } from '../../types/site';
+
+interface Props {
+  services: ServiceItem[];
+  title?: string;
+  intro?: string;
+  id?: string;
+}
+
+const {
+  services,
+  title = "Vores fagområder",
+  intro = "Vi udfører alt inden for traditionelt og moderne tømrerarbejde med fokus på holdbare materialer og godt håndværk.",
+  id = "ydelser"
+} = Astro.props;
+---
+
+<section id={id} class="section-padding services-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>{title}</h2>
+      {intro && <p class="intro-text">{intro}</p>}
+    </div>
+
+    <div class="services-grid">
+      {services.map((service) => (
+        <article class="service-card">
+          <div class="service-body">
+            <h3 class="service-title">{service.title}</h3>
+            <p class="service-desc">{service.description}</p>
+
+            {service.highlights && service.highlights.length > 0 && (
+              <ul class="service-highlights">
+                {service.highlights.map((h) => (
+                  <li class="highlight-item">
+                    <svg class="check-icon" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .services-section {
+    background-color: var(--color-paper);
+  }
+
+  .section-header {
+    margin-bottom: var(--space-5, 3rem);
+    max-width: 65ch;
+  }
+
+  .intro-text {
+    font-size: 1.15rem;
+    color: var(--color-text-muted);
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+  }
+
+  .service-card {
+    background-color: var(--color-surface);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: var(--radius-base, 8px);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .service-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+  }
+
+  .service-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .service-desc {
+    font-size: 1rem;
+    color: var(--color-text-muted);
+    line-height: 1.55;
+    margin-bottom: 1.25rem;
+  }
+
+  .service-highlights {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .highlight-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+
+  .check-icon {
+    color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .service-footer {
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    padding-top: 1.25rem;
+  }
+
+  .service-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .service-cta:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+</style>

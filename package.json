@@ -1,0 +1,51 @@
+{
+  "name": "@iplo/template",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared Astro layouts, sections, design tokens and Sveltia CMS helpers for IPLO brochure sites.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "exports": {
+    "./layouts/*": "./src/layouts/*",
+    "./components/*": "./src/components/*",
+    "./styles/*": "./src/styles/*",
+    "./types/*": "./src/types/*.ts",
+    "./cms": {
+      "types": "./src/cms/content.d.ts",
+      "default": "./src/cms/content.js"
+    },
+    "./cms/config": "./src/cms/admin-config.mjs",
+    "./astro": "./src/astro-integration.mjs",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "iplo-build-admin": "./bin/iplo-build-admin.mjs"
+  },
+  "files": [
+    "src",
+    "admin",
+    "bin"
+  ],
+  "workspaces": [
+    "demo"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w demo",
+    "build": "npm run build -w demo",
+    "test": "node --test \"test/*.test.mjs\"",
+    "preview": "npm run preview -w demo"
+  },
+  "dependencies": {
+    "@sveltia/cms": "5.7.0",
+    "vite": "8.4.2"
+  },
+  "peerDependencies": {
+    "astro": "^7.3.8"
+  },
+  "devDependencies": {
+    "astro": "^7.3.8"
+  }
+}

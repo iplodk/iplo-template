@@ -1,0 +1,194 @@
+---
+import Button from '../ui/Button.astro';
+
+interface Props {
+  phone: string;
+  title?: string;
+  intro?: string;
+  id?: string;
+}
+
+const {
+  phone,
+  title = "Få et uforpligtende tilbud på din opgave",
+  intro = "Beskriv projektet i korte træk, så kontakter vi dig med rådgivning og et prisoverslag inden for 24 timer på hverdage.",
+  id = "tilbud"
+} = Astro.props;
+
+const cleanPhone = phone.replace(/\s+/g, '');
+---
+
+<section id={id} class="section-padding quote-form-section">
+  <div class="container quote-container">
+    <div class="quote-header">
+      <h2>{title}</h2>
+      {intro && <p class="quote-intro">{intro}</p>}
+    </div>
+
+    <form class="quote-card" method="POST" action="#tilbud">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="name" class="form-label">Dit fulde navn *</label>
+          <input type="text" id="name" name="name" required class="form-input" placeholder="fx Jens Hansen" />
+        </div>
+
+        <div class="form-group">
+          <label for="phone" class="form-label">Telefonnummer *</label>
+          <input type="tel" id="phone" name="phone" required class="form-input" placeholder="fx 20 30 40 50" />
+        </div>
+
+        <div class="form-group">
+          <label for="postal" class="form-label">Postnummer & by *</label>
+          <input type="text" id="postal" name="postal" required class="form-input" placeholder="fx 7100 Vejle" />
+        </div>
+
+        <div class="form-group">
+          <label for="taskType" class="form-label">Opgavetype</label>
+          <select id="taskType" name="taskType" class="form-select">
+            <option value="tag">Tagarbejde & tagrender</option>
+            <option value="terrasse">Træterrasse eller carport</option>
+            <option value="vinduer">Udskiftning af vinduer & døre</option>
+            <option value="renovering">Tilbygning eller renovering</option>
+            <option value="andet">Andet tømrerarbejde</option>
+          </select>
+        </div>
+
+        <div class="form-group form-group--full">
+          <label for="message" class="form-label">Kort beskrivelse af opgaven *</label>
+          <textarea id="message" name="message" rows="4" required class="form-textarea" placeholder="Fortæl kort om opgavens omfang, cirka mål eller særlige ønsker..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <Button variant="accent">
+          Indsend tilbudsforespørgsel
+        </Button>
+        <span class="privacy-reassurance">
+          Uforpligtende tilbud · Svar inden for 24 timer på hverdage
+        </span>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .quote-form-section {
+    background-color: var(--color-surface);
+  }
+
+  .quote-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .quote-header {
+    text-align: center;
+    margin-bottom: var(--space-5, 3rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .quote-intro {
+    font-size: 1.15rem;
+    color: var(--color-text-muted);
+    max-width: 60ch;
+    margin-bottom: 1.5rem;
+  }
+
+  .call-alternative {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    background-color: var(--color-paper);
+    padding: 0.75rem 1.4rem;
+    border-radius: var(--radius-base, 8px);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    font-size: 0.95rem;
+  }
+
+  .phone-highlight {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-text);
+    text-decoration: underline;
+    font-size: 1.1rem;
+  }
+
+  .quote-card {
+    background-color: var(--color-paper);
+    padding: clamp(1.75rem, 5vw, 3rem);
+    border-radius: var(--radius-base, 12px);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .form-group--full {
+    grid-column: span 2;
+  }
+
+  .form-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    font-family: inherit;
+    font-size: 1.05rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-base, 6px);
+    border: 1.5px solid rgba(0, 0, 0, 0.15);
+    background-color: #ffffff;
+    color: var(--color-text);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 20%, transparent);
+  }
+
+  .form-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .privacy-reassurance {
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 680px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .form-group--full {
+      grid-column: span 1;
+    }
+
+    .form-actions {
+      align-items: stretch;
+      text-align: center;
+    }
+  }
+</style>

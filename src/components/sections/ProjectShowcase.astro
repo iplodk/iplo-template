@@ -1,0 +1,156 @@
+---
+import type { ProjectItem } from '../../types/site';
+
+interface Props {
+  projects: ProjectItem[];
+  title?: string;
+  intro?: string;
+  id?: string;
+}
+
+const {
+  projects,
+  title = "Udført håndværk",
+  intro = "Et udpluk af vores nyligt afsluttede projekter for boligejere i Trekantområdet.",
+  id = "projekter"
+} = Astro.props;
+---
+
+<section id={id} class="section-padding projects-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>{title}</h2>
+      {intro && <p class="intro-text">{intro}</p>}
+    </div>
+
+    <div class="projects-grid">
+      {projects.map((project) => (
+        <article class="project-card">
+          <div class="project-media">
+            <img
+              src={project.imageUrl}
+              alt={project.imageAlt || project.title}
+              loading="lazy"
+              class="project-image"
+            />
+            {project.location && (
+              <span class="project-badge">{project.location}</span>
+            )}
+          </div>
+
+          <div class="project-content">
+            <div class="project-meta">
+              {project.year && <span class="project-year">{project.year}</span>}
+            </div>
+            <h3 class="project-title">{project.title}</h3>
+            <p class="project-desc">{project.description}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .projects-section {
+    background-color: var(--color-paper);
+  }
+
+  .section-header {
+    margin-bottom: var(--space-5, 3rem);
+    max-width: 60ch;
+  }
+
+  .intro-text {
+    font-size: 1.15rem;
+    color: var(--color-text-muted);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+    gap: 2.5rem;
+  }
+
+  .project-card {
+    background-color: var(--color-surface);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: var(--radius-base, 10px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  }
+
+  .project-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  .project-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+
+  .project-card:hover .project-image {
+    transform: scale(1.02);
+  }
+
+  .project-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background-color: var(--color-dark);
+    color: var(--color-text-on-dark, #ffffff);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  }
+
+  .project-content {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  .project-meta {
+    margin-bottom: 0.4rem;
+  }
+
+  .project-year {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-accent);
+  }
+
+  .project-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .project-desc {
+    font-size: 0.98rem;
+    color: var(--color-text-muted);
+    line-height: 1.55;
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 600px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

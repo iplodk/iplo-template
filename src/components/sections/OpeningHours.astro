@@ -1,0 +1,284 @@
+---
+import type { OpeningHoursConfig } from '../../types/site';
+
+interface Props {
+  schedule: OpeningHoursConfig;
+  variant?: 'auto' | 'weekstrip' | 'badge' | 'list';
+  caption?: string;
+  class?: string;
+}
+
+const {
+  schedule,
+  variant = 'auto',
+  caption,
+  class: className = ''
+} = Astro.props;
+
+// Afgør visningsvariant
+let activeVariant = variant;
+if (activeVariant === 'auto') {
+  if (schedule.preferredVariant) {
+    activeVariant = schedule.preferredVariant;
+  } else if (!schedule.days || schedule.days.length === 0) {
+    activeVariant = 'badge';
+  } else {
+    // Tjek om det er et mønster med få åbningsdage (fx kun 2-3 dage åbne)
+    const openDays = schedule.days.filter(d => d.isOpen);
+    if (openDays.length <= 4 && openDays.length > 0) {
+      activeVariant = 'weekstrip';
+    } else {
+      activeVariant = 'badge';
+    }
+  }
+}
+---
+
+<div class={`opening-hours-wrapper opening-hours--${activeVariant} ${className}`}>
+  {schedule.notice && schedule.notice.active && (
+    <div class={`holiday-notice holiday-notice--${schedule.notice.type || 'vacation'}`}>
+      <svg class="notice-icon" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+      </svg>
+      <span>{schedule.notice.text}</span>
+    </div>
+  )}
+
+  {activeVariant === 'badge' && (
+    <div class="hours-badge">
+      <div class="hours-badge-main">
+        <svg class="clock-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span class="hours-summary">{schedule.summary}</span>
+      </div>
+      {schedule.note && <span class="hours-note">{schedule.note}</span>}
+    </div>
+  )}
+
+  {activeVariant === 'weekstrip' && schedule.days && (
+    <div class="weekstrip-block">
+      {caption && <span class="weekstrip-caption">{caption}</span>}
+      <div class="weekstrip-grid">
+        {schedule.days.map((day) => (
+          <div class={`day-card ${day.isOpen ? 'day-card--open' : 'day-card--closed'}`}>
+            <span class="day-name">{day.dayShort}</span>
+            {day.isOpen ? (
+              <span class="day-hours">{day.hours}</span>
+            ) : (
+              <span class="day-status">{day.note || 'Lukket'}</span>
+            )}
+          </div>
+        ))}
+      </div>
+      {schedule.note && <span class="weekstrip-note">{schedule.note}</span>}
+    </div>
+  )}
+
+  {activeVariant === 'list' && (
+    <div class="hours-list-block">
+      {(schedule.caption || caption) && <h4 class="list-title">{schedule.caption || caption}</h4>}
+      {schedule.days && schedule.days.length > 0 ? (
+        <ul class="hours-list">
+          {schedule.days.map((day) => (
+            <li class="hours-item">
+              <span class="day-label">{day.dayShort}:</span>
+              <span class="day-time">{day.isOpen ? day.hours : (day.note || 'Lukket')}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="summary-only">{schedule.summary}</p>
+      )}
+      {schedule.note && <p class="list-note">{schedule.note}</p>}
+    </div>
+  )}
+</div>
+
+<style>
+  .opening-hours-wrapper {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .holiday-notice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-base, 6px);
+    font-size: 0.92rem;
+    font-weight: 600;
+    margin-bottom: 0.85rem;
+    line-height: 1.4;
+    background-color: color-mix(in srgb, var(--color-accent) 15%, var(--color-surface));
+    color: var(--color-text);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+    align-self: flex-start;
+  }
+
+  .notice-icon {
+    flex-shrink: 0;
+    color: var(--color-accent);
+  }
+
+  /* Badge styling */
+  .hours-badge {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    background-color: var(--color-surface);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: var(--radius-base, 8px);
+    padding: 0.75rem 1.1rem;
+    align-self: flex-start;
+  }
+
+  .hours-badge-main {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+
+  .clock-icon {
+    flex-shrink: 0;
+    opacity: 0.8;
+  }
+
+  .hours-note {
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+  }
+
+  /* Weekstrip styling */
+  .weekstrip-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 1.2rem 0;
+  }
+
+  .weekstrip-caption {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+  }
+
+  .weekstrip-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.35rem;
+    max-width: 640px;
+  }
+
+  .day-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.65rem 0.35rem;
+    border-radius: var(--radius-base, 8px);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day-card--open {
+    background-color: var(--color-dark);
+    color: var(--color-text-on-dark, #ffffff);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+
+  .day-card--closed {
+    background-color: var(--color-surface);
+    color: var(--color-text-muted);
+    opacity: 0.65;
+  }
+
+  .day-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.1;
+  }
+
+  .day-hours {
+    font-size: 0.72rem;
+    margin-top: 0.25rem;
+    line-height: 1.1;
+    font-weight: 500;
+  }
+
+  .day-status {
+    font-size: 0.7rem;
+    margin-top: 0.25rem;
+    line-height: 1.1;
+  }
+
+  .weekstrip-note {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin-top: 0.2rem;
+  }
+
+  /* List styling (til footere og paneler) */
+  .hours-list-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .list-title {
+    font-size: 1.15rem;
+    color: inherit;
+    margin-bottom: 0.25rem;
+  }
+
+  .hours-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .hours-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hours-item:last-child {
+    border-bottom: none;
+  }
+
+  .summary-only {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .list-note {
+    font-size: 0.85rem;
+    opacity: 0.75;
+    margin-top: 0.4rem;
+  }
+
+  @media (max-width: 480px) {
+    .weekstrip-grid {
+      gap: 0.2rem;
+    }
+    .day-card {
+      padding: 0.5rem 0.2rem;
+    }
+    .day-name {
+      font-size: 0.85rem;
+    }
+    .day-hours {
+      font-size: 0.65rem;
+    }
+  }
+</style>

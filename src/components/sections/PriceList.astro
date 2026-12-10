@@ -1,0 +1,289 @@
+---
+import type { PriceGroup } from '../../types/site';
+
+interface Props {
+  groups: PriceGroup[];
+  title?: string;
+  intro?: string;
+  id?: string;
+  surface?: 'default' | 'inverted' | 'surface';
+  variant?: 'standard' | 'dots';
+}
+
+const {
+  groups,
+  title = "Behandlinger & Priser",
+  intro,
+  id = "priser",
+  surface = 'default',
+  variant = 'standard'
+} = Astro.props;
+---
+
+<section id={id} class={`section-padding pricelist-section pricelist-section--${surface} pricelist-section--${variant}`}>
+  <div class="container">
+    <div class="section-header">
+      <h2>{title}</h2>
+      {intro && <p class="intro-text">{intro}</p>}
+    </div>
+
+    <div class="price-groups">
+      {groups.map((group) => {
+        const isDetails = group.defaultExpanded === false;
+
+        if (isDetails) {
+          return (
+            <details class="price-group-details">
+              <summary class="price-group-summary">
+                <span class="summary-title">{group.title}</span>
+                <span class="summary-count">{group.items.length} ydelser</span>
+              </summary>
+              <div class="price-items">
+                {group.items.map((item) => (
+                  <div class="price-item">
+                    <div class="item-info">
+                      <span class="item-name">{item.name}</span>
+                      {item.description && <span class="item-desc">{item.description}</span>}
+                    </div>
+                    <div class="item-meta">
+                      {item.duration && <span class="item-duration">{item.duration}</span>}
+                      <span class="item-price">{item.price}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </details>
+          );
+        }
+
+        return (
+          <div class="price-group-open">
+            <h3 class="group-title">{group.title}</h3>
+            {group.subtitle && <p class="group-subtitle">{group.subtitle}</p>}
+            <div class="price-items">
+              {group.items.map((item) => (
+                <div class="price-item">
+                  <div class="item-info">
+                    <span class="item-name">{item.name}</span>
+                    {item.description && <span class="item-desc">{item.description}</span>}
+                  </div>
+                  <div class="item-meta">
+                    {item.duration && <span class="item-duration">{item.duration}</span>}
+                    <span class="item-price">{item.price}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .pricelist-section {
+    background-color: var(--color-paper);
+  }
+
+  .pricelist-section--inverted {
+    background-color: var(--color-surface);
+    color: var(--color-dark);
+  }
+
+  .pricelist-section--inverted .intro-text,
+  .pricelist-section--inverted .group-subtitle,
+  .pricelist-section--inverted .item-desc,
+  .pricelist-section--inverted .item-duration {
+    color: color-mix(in srgb, var(--color-dark) 70%, transparent);
+  }
+
+  .pricelist-section--inverted .group-title {
+    border-bottom: 2px solid rgba(0, 0, 0, 0.15);
+  }
+
+  .pricelist-section--inverted .price-group-details {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+
+  /* Dots variant: Prikkede linjer imellem ret og pris */
+  .pricelist-section--dots .price-item {
+    display: flex;
+    align-items: baseline;
+    border-bottom: none;
+    position: relative;
+  }
+
+  .pricelist-section--dots .item-info {
+    position: relative;
+    background: inherit;
+    padding-right: 0.5rem;
+    z-index: 1;
+  }
+
+  .pricelist-section--dots .item-meta {
+    position: relative;
+    background: inherit;
+    padding-left: 0.5rem;
+    z-index: 1;
+    margin-left: auto;
+  }
+
+  .pricelist-section--dots .price-item::after {
+    content: "";
+    position: absolute;
+    bottom: 0.45rem;
+    left: 0;
+    right: 0;
+    border-bottom: 2px dotted rgba(0, 0, 0, 0.2);
+    z-index: 0;
+  }
+
+  .section-header {
+    margin-bottom: var(--space-5, 2.5rem);
+  }
+
+  .intro-text {
+    font-size: 1.15rem;
+    color: var(--color-text-muted);
+  }
+
+  .price-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    max-width: 860px;
+  }
+
+  .group-title {
+    font-size: 1.45rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid var(--color-surface);
+    padding-bottom: 0.5rem;
+  }
+
+  .group-subtitle {
+    font-size: 1rem;
+    color: var(--color-text-muted);
+    margin-bottom: 1rem;
+  }
+
+  /* Details / Accordion styling (Native HTML) */
+  .price-group-details {
+    background-color: var(--color-surface);
+    border-radius: var(--radius-base, 8px);
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    transition: background-color 0.15s ease;
+  }
+
+  .price-group-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.1rem 1.4rem;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1.2rem;
+    user-select: none;
+    list-style: none; /* Skjul default pil */
+  }
+
+  .price-group-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .price-group-summary::after {
+    content: "+";
+    font-size: 1.4rem;
+    font-weight: 400;
+    transition: transform 0.2s ease;
+  }
+
+  .price-group-details[open] .price-group-summary::after {
+    content: "−";
+  }
+
+  .summary-count {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+    margin-left: auto;
+    margin-right: 1.2rem;
+  }
+
+  .price-group-details .price-items {
+    padding: 0 1.4rem 1.4rem 1.4rem;
+  }
+
+  /* Price items */
+  .price-items {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .price-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .price-item:last-child {
+    border-bottom: none;
+  }
+
+  .item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .item-name {
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+
+  .item-desc {
+    font-size: 0.92rem;
+    color: var(--color-text-muted);
+    max-width: 48ch;
+  }
+
+  .item-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    text-align: right;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .item-duration {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  .item-price {
+    font-weight: 700;
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 600px) {
+    .price-item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.4rem;
+    }
+
+    .item-meta {
+      width: 100%;
+      justify-content: space-between;
+      border-top: 1px dashed rgba(0, 0, 0, 0.05);
+      padding-top: 0.35rem;
+    }
+  }
+</style>
