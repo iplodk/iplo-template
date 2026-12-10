@@ -14,7 +14,7 @@ Læs denne fil før du ændrer noget. Dette repo er **én kundes site** (`iplodk
 ## Regler
 
 1. **Skabelonen ændres ikke her.** Ligger noget i `node_modules/@iplo/template`, så ret det i `iplodk/iplo-template`, lav et tag, og opdatér tagget i `package.json`. Noget flyttes først ind i skabelonen, når mindst to kunder har brug for det. Indtil da lever det i dette repo.
-2. **Ingen hemmeligheder** i koden, i `package-lock.json` eller i `.github/`. `package-lock.json` skal pege på `git+https://github.com/iplodk/iplo-template.git#<sha>`, aldrig på en URL med token eller `ssh`.
+2. **Ingen hemmeligheder** i koden, i `package-lock.json` eller i `.github/`. `package-lock.json` må aldrig indeholde en URL med token. (npm skriver skabelonen som `git+ssh://git@github.com/iplodk/iplo-template.git#<sha>`. Det er en normalisering, `npm ci` henter over https.)
 3. **Svække ikke `/admin`-CSP'en** i `public/_headers` uden at opdatere `docs/sikkerhed.md`.
 4. Ingen backend, database, SaaS eller sporingskode.
 5. Kode og kommentarer på engelsk. Dokumentation og commitbeskeder på dansk.

@@ -44,7 +44,7 @@ npm test
 npm run build
 ```
 
-Tjek at `package-lock.json` peger på `git+https://github.com/iplodk/iplo-template.git#<sha>` og ikke indeholder et token (testen tjekker det).
+Tjek at `package-lock.json` peger på `iplodk/iplo-template.git#<sha>` (npm skriver `git+ssh://git@github.com/...`, det er normalt og henter stadig over https) og ikke indeholder et token (testen tjekker det).
 
 ## 5. Første commit og push
 

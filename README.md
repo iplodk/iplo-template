@@ -28,7 +28,7 @@ Roden er selv pakken `@iplo/template`. Det er et bevidst valg: npm kan kun insta
 }
 ```
 
-(`git+https://`, ikke `github:`-genvejen, som kan skrive `git+ssh://` i lockfilen. SSH fejler i CI og hos Cloudflare.)
+(Skriv `git+https://` i `package.json`. npm skriver alligevel `git+ssh://git@github.com/...#<sha>` som `resolved` i `package-lock.json`, uanset om man bruger `github:` eller `git+https://`. Det er kun en normalisering: `npm ci` henter over https (verificeret med en git-omskrivning af https-URL’en og uden SSH-nøgle), så det virker i CI og hos Cloudflare. Lockfilen indeholder aldrig et token.)
 
 | Import | Indhold |
 | --- | --- |
