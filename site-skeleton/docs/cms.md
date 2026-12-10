@@ -42,7 +42,7 @@ Kan `main` ikke beskyttes (privat repo på GitHub Free), så læs «Hvad GitHub 
 
 På `localhost` kan Chromium (Chrome, Edge) skrive filerne direkte. Firefox og Safari kan ikke.
 
-1. `npm ci` (kræver `TEMPLATE_READ_TOKEN`, se sikkerhed.md).
+1. `npm ci` (ingen token nødvendig, skabelonen er offentlig).
 2. `npm run dev` (bygger først admin), og åbn `http://localhost:4321/admin/index.html` (brug `index.html` i adressen).
 3. Vælg «Work with local repository» og peg på **repoets rod** (mappen med `.git`). I Linux-dialogens adresselinje (Ctrl+L) skal stien bekræftes med Åbn, ikke kun Enter.
 4. Ret indhold og gem. Astro genindlæser forsiden.

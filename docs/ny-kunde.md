@@ -36,7 +36,7 @@ grep -rl --exclude-dir=node_modules -e KUNDE -e Kundenavn . | xargs sed -i 's/KU
 
 ## 4. Installér, test, byg
 
-Git skal kunne læse det private skabelon-repo. Er du logget ind med `gh auth login` og `gh auth setup-git`, og din konto kan læse `iplo-template`, virker det. Ellers: se [adgang-til-skabelonen.md](adgang-til-skabelonen.md).
+Skabelonen `iplodk/iplo-template` er offentlig, så `npm install` kræver ingen token.
 
 ```bash
 npm install          # opretter package-lock.json
@@ -44,7 +44,7 @@ npm test
 npm run build
 ```
 
-Tjek at `package-lock.json` peger på `iplodk/iplo-template.git#<sha>` (npm skriver `git+ssh://git@github.com/...`, det er normalt og henter stadig over https) og ikke indeholder et token (testen tjekker det).
+Tjek at `package-lock.json` peger på `iplodk/iplo-template.git#<sha>` (`resolved` skal være `git+https://github.com/iplodk/iplo-template.git#<sha>`; skriver npm `git+ssh://…`, så ret det til `git+https://…`) og ikke indeholder et token (testen tjekker det).
 
 ## 5. Første commit og push
 
@@ -60,7 +60,7 @@ git push -u origin main
 
 ## 6. Opsætning af adgang og hosting
 
-Følg «Manuelle trin, i rækkefølge» i `docs/sikkerhed.md` i det nye repo: secret `TEMPLATE_READ_TOKEN`, Cloudflare Pages, Access, commit-login, og tjeklisten. Opret **ikke** kundens login, før tjeklisten er gennemgået.
+Følg «Manuelle trin, i rækkefølge» i `docs/sikkerhed.md` i det nye repo: Cloudflare Pages, Access, commit-login, og tjeklisten. Opret **ikke** kundens login, før tjeklisten er gennemgået.
 
 ## Husk
 

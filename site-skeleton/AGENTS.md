@@ -14,14 +14,14 @@ Læs denne fil før du ændrer noget. Dette repo er **én kundes site** (`iplodk
 ## Regler
 
 1. **Skabelonen ændres ikke her.** Ligger noget i `node_modules/@iplo/template`, så ret det i `iplodk/iplo-template`, lav et tag, og opdatér tagget i `package.json`. Noget flyttes først ind i skabelonen, når mindst to kunder har brug for det. Indtil da lever det i dette repo.
-2. **Ingen hemmeligheder** i koden, i `package-lock.json` eller i `.github/`. `package-lock.json` må aldrig indeholde en URL med token. (npm skriver skabelonen som `git+ssh://git@github.com/iplodk/iplo-template.git#<sha>`. Det er en normalisering, `npm ci` henter over https.)
+2. **Ingen hemmeligheder** i koden, i `package-lock.json` eller i `.github/`. `package-lock.json` må aldrig indeholde en URL med token. (Lockfilens `resolved` for skabelonen skal være `git+https://github.com/iplodk/iplo-template.git#<sha>`. npm skriver selv `git+ssh://…`, når den opdaterer lockfilen; ret det tilbage til `git+https://…`. Testen tjekker det.)
 3. **Svække ikke `/admin`-CSP'en** i `public/_headers` uden at opdatere `docs/sikkerhed.md`.
 4. Ingen backend, database, SaaS eller sporingskode.
 5. Kode og kommentarer på engelsk. Dokumentation og commitbeskeder på dansk.
 
 ## Kommandoer
 
-Node.js >= 22.12. Skabelonen er privat: git skal have læseadgang (se README).
+Node.js >= 22.12. Skabelonen er offentlig: ingen token nødvendig.
 
 ```bash
 npm ci

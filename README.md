@@ -28,7 +28,7 @@ Roden er selv pakken `@iplo/template`. Det er et bevidst valg: npm kan kun insta
 }
 ```
 
-(Skriv `git+https://` i `package.json`. npm skriver alligevel `git+ssh://git@github.com/...#<sha>` som `resolved` i `package-lock.json`, uanset om man bruger `github:` eller `git+https://`. Det er kun en normalisering: `npm ci` henter over https (verificeret med en git-omskrivning af https-URL’en og uden SSH-nøgle), så det virker i CI og hos Cloudflare. Lockfilen indeholder aldrig et token.)
+(Skriv `git+https://` i `package.json`. Når npm selv opdaterer `package-lock.json`, skriver den `resolved` som `git+ssh://git@github.com/...#<sha>`. Ret den linje tilbage til `git+https://github.com/iplodk/iplo-template.git#<sha>`, så CI og Cloudflare henter over https uden SSH-nøgle. Testen fejler, hvis lockfilen står med `git+ssh`. Lockfilen indeholder aldrig et token.)
 
 | Import | Indhold |
 | --- | --- |
@@ -61,7 +61,7 @@ npm run build     # bygger demo-sitet
 - [docs/ny-kunde.md](docs/ny-kunde.md): opret et nyt kunde-repo trin for trin
 - [docs/opdater-skabelon.md](docs/opdater-skabelon.md): hvordan et site tager en ny skabelonversion
 - [docs/versionering.md](docs/versionering.md): tags, releases og reglen om hvornår noget flyttes ind i skabelonen
-- [docs/adgang-til-skabelonen.md](docs/adgang-til-skabelonen.md): hvordan Cloudflare og GitHub Actions læser dette private repo, og alternativet at gøre det offentligt
+- [docs/adgang-til-skabelonen.md](docs/adgang-til-skabelonen.md): skabelonen er offentlig: ingen token nødvendig for Cloudflare og GitHub Actions (og hvad der gælder, hvis den gøres privat)
 - [site-skeleton/docs/sikkerhed.md](site-skeleton/docs/sikkerhed.md) og [cms.md](site-skeleton/docs/cms.md): sikkerhedsmodel og CMS pr. kunde (kopieres med skelettet)
 
 ## Hvad blev efterladt hvor

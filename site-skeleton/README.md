@@ -7,15 +7,11 @@ Dette repo indeholder kun denne kundes site, indhold og CMS-konfiguration. Kunde
 ## Krav
 
 - Node.js 22.12 eller nyere
-- Læseadgang til det private skabelon-repo (token `TEMPLATE_READ_TOKEN`, se [docs/sikkerhed.md](docs/sikkerhed.md))
+- Ingen token: skabelonen `iplodk/iplo-template` er offentlig
 
 ## Kommandoer
 
 ```bash
-# Én gang pr. maskine: lad git bruge tokenet mod skabelonen (gemmes i din globale git-konfiguration)
-git config --global url."https://x-access-token:$TEMPLATE_READ_TOKEN@github.com/".insteadOf "https://github.com/"
-# Eller brug `gh auth login` og `gh auth setup-git`, hvis din egen konto kan læse skabelonen.
-
 npm ci
 npm run dev       # http://localhost:4321, admin på /admin/index.html
 npm test          # data, editor-config, headers, lockfile

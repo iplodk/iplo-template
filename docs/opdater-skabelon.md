@@ -15,7 +15,7 @@ Et site er pinnet til et tag i `package.json`. Det opdaterer sig aldrig selv.
    ```bash
    npm install
    ```
-   `package-lock.json` får en ny commit-sha. Tjek med `git diff package-lock.json`, at der kun er skiftet commit-sha for `iplodk/iplo-template` (npm skriver den som `git+ssh://git@github.com/...`, det er normalt) og ingen token.
+   `package-lock.json` får en ny commit-sha. Tjek med `git diff package-lock.json`, at der kun er skiftet commit-sha for `iplodk/iplo-template` (står der `git+ssh://…`, så ret det til `git+https://github.com/iplodk/iplo-template.git#<sha>`) og ingen token.
 5. `npm test && npm run build`, og kig siden igennem lokalt (`npm run dev`) hvis release-noten nævner visuelle ændringer.
 6. Commit (`Opdatér skabelonen til v0.2.0`) og åbn en pull request. CI skal være grøn, før I merger. Cloudflare Pages laver en preview-build af grenen.
 7. Merge. Cloudflare bygger `main`.

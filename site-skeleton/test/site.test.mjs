@@ -41,8 +41,8 @@ test('/admin has a strict CSP, noindex and no third-party scripts', () => {
 test('the lockfile has no token and pins the template to a commit', () => {
   const lock = read('package-lock.json');
   assert.doesNotMatch(lock, /x-access-token|github_pat_|ghp_|gho_|ghs_|https?:\/\/[^/\s"]*:[^/\s"]*@/);
-  // npm normalises the resolved URL to git+ssh://git@github.com/...; npm ci still fetches over https.
-  assert.match(lock, /git\+(https|ssh):\/\/(git@)?github\.com\/iplodk\/iplo-template\.git#[0-9a-f]{40}/);
+  // Must be https (no SSH key, no token) so CI and Cloudflare can fetch the public template.
+  assert.match(lock, /git\+https:\/\/github\.com\/iplodk\/iplo-template\.git#[0-9a-f]{40}/);
 });
 
 test('the template is pinned to a tag, not a branch', () => {

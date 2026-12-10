@@ -11,7 +11,7 @@ Det jeg ikke har kunnet verificere (ingen adgang til jeres konti, ingen browser)
 - Bundlen indeholder stadig URL'er som tekststrenge til funktioner, vi ikke bruger (AI, stockfotos, cloud-lager, emoji og kodefarver fra unpkg, GitHubs statusside). CSP'en blokerer dem, så der hentes ikke noget udefra.
 - `public/_headers` sætter headers (se nedenfor). `/admin` har `noindex` som meta og som `X-Robots-Tag`, og `robots.txt` har `Disallow: /admin/`.
 - `cms.config.mjs` har `repo: iplodk/site-KUNDE`, ingen `root_dir`, og editoren kender kun `src/data/*.json` og `public/uploads`. `test/site.test.mjs` fejler, hvis det ændres.
-- Skabelonen hentes med et læse-token (se «Adgang til skabelonen»). Tokenet står aldrig i koden eller i `package-lock.json`. Testen tjekker det.
+- Skabelonen er offentlig og hentes uden token (se «Adgang til skabelonen»). Der er ingen tokens i koden eller i `package-lock.json`. Testen tjekker det.
 
 **Ikke testet:** `/admin` er ikke åbnet i en browser under den endelige CSP. Gør det første gang (se tjeklisten). Rammer CSP'en noget, viser konsollen «Refused to …».
 
@@ -96,17 +96,15 @@ Det betyder på Free + privat repo: du kan **ikke** forhindre en konto med Write
 
 ## Adgang til skabelonen
 
-Siden afhænger af det private repo `iplodk/iplo-template`. Build-systemet skal kunne læse det.
-
-**GitHub Actions:** secret `TEMPLATE_READ_TOKEN` (repo- eller organisations-secret). Workflowet i `.github/workflows/ci.yml` fejler med en forståelig besked, hvis den mangler, og skriver ikke tokenet til disk.
-
-**Cloudflare Pages:** miljøvariablen `TEMPLATE_READ_TOKEN` (type Secret) og denne byggekommando:
+Skabelonen `iplodk/iplo-template` er **offentlig** og indeholder ingen kundedata (kun fiktivt demoindhold). Derfor skal hverken GitHub Actions, Cloudflare Pages eller din egen maskine bruge en token for at hente den. Byggekommandoen er bare:
 
 ```bash
-git config --global url."https://x-access-token:${TEMPLATE_READ_TOKEN}@github.com/".insteadOf "https://github.com/" && npm ci && npm run build
+npm ci && npm run build
 ```
 
-Tokenet er en **fine-grained personal access token**: Resource owner `iplodk`, Repository access: *Only select repositories* → `iplo-template`, Permissions: **Contents: Read-only** (Metadata read følger automatisk). Sæt en udløbsdato (fx 1 år) og en kalenderpåmindelse; når den udløber, fejler alle builds. Organisationen skal tillade fine-grained tokens til private repos (Org → Settings → Personal access tokens). Se skabelonens `docs/adgang-til-skabelonen.md` for deploy key og for alternativet at gøre skabelonen offentlig.
+Output-mappe: `dist`. Miljøvariabel: `NODE_VERSION=22`.
+
+Alt, der nogensinde lægges i skabelonen, kan læses af alle. Læg derfor aldrig kundenavne, CVR, kundebilleder eller tokens dér. Bliver skabelonen gjort privat igen, skal der en læse-token til; se skabelonens `docs/adgang-til-skabelonen.md`.
 
 ## Manuelle trin, i rækkefølge
 
@@ -117,10 +115,9 @@ Intet af dette er gjort af koden eller på kontoerne.
 2. Opret repoet `iplodk/site-KUNDE` som **Private** (hvis det ikke allerede findes) og push koden.
 3. Settings → General → Features: slå ting fra, I ikke bruger (Wiki, Projects). Slå «Allow auto-merge» fra.
 4. Settings → Actions → General: «Workflow permissions» = *Read repository contents*. Fork pull requests: ikke relevant for privat repo.
-5. Settings → Secrets and variables → Actions → New repository secret: `TEMPLATE_READ_TOKEN` (se ovenfor), hvis den ikke er en organisations-secret.
-6. Ruleset/branch protection på `main` (pull request kræves, ingen force-push, ingen sletning, «Require review from Code Owners»): se «Hvad GitHub Free ikke kan». Er planen Free, spring over og vælg en af mulighederne dér.
-7. `.github/CODEOWNERS` ligger allerede i repoet (`* @MadsMMP`). Ret brugernavnet, hvis det er et andet.
-8. Commit-login (vælg A eller B):
+5. Ruleset/branch protection på `main` (pull request kræves, ingen force-push, ingen sletning, «Require review from Code Owners»): se «Hvad GitHub Free ikke kan». Er planen Free, spring over og vælg en af mulighederne dér.
+6. `.github/CODEOWNERS` ligger allerede i repoet (`* @MadsMMP`). Ret brugernavnet, hvis det er et andet.
+7. Commit-login (vælg A eller B):
    - **A:** opret en GitHub App (Org → Settings → Developer settings → GitHub Apps): callback `<worker-url>/callback`, Repository permissions: *Contents: Read and write* (og *Pull requests: Read and write*, hvis editorial workflow). Installér den **kun på `site-KUNDE`**. Notér Client ID og opret en Client secret. Inviter kunden som collaborator (Write) på dette ene repo.
    - **B:** Additions' opsætningsguide opretter appen. Installér den **kun på `site-KUNDE`**.
 
@@ -128,7 +125,7 @@ Intet af dette er gjort af koden eller på kontoerne.
 1. Slå to-faktor til på kontoen. Giv kun nødvendige roller.
 2. Deploy auth-workeren (A: sveltia-cms-auth, B: Additions), **én pr. kunde**. Sæt `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (som Secret) og `ALLOWED_DOMAINS` til kundens domæne. Ved B: `ADMIN_SECRET` på mindst 32 tegn, gemt i en kodeordsmanager, og slå Production-URL til.
 3. Workers & Pages → Create → Pages → Connect to Git. Installér Cloudflares GitHub-app **kun på de repos, der skal bygges** (ikke «All repositories»). Vælg `site-KUNDE`.
-4. Byggeindstillinger: Framework preset *None*, byggekommando som ovenfor (med `git config …`), output `dist`, miljøvariabler `NODE_VERSION=22` og `TEMPLATE_READ_TOKEN` (Secret).
+4. Byggeindstillinger: Framework preset *None*, byggekommando `npm run build` (npm kører selv `npm ci` før build ved installation; sæt evt. `npm ci && npm run build`), output `dist`, miljøvariabel `NODE_VERSION=22`. Ingen secrets.
 5. Zero Trust → Access → Applications → Add → Self-hosted:
    - Applikation 1: hostnavn = kundens domæne, stier `/admin` og `/admin/*`.
    - Applikation 2: hostnavn = `<projekt>.pages.dev`, stier `/admin` og `/admin/*` (eller hele hostnavnet, hvis I vil have preview lukket helt).
@@ -144,8 +141,7 @@ Intet af dette er gjort af koden eller på kontoerne.
 - [ ] Repoet er **Private**, og kunden er den eneste udefra med adgang (Settings → Collaborators)
 - [ ] Kunden har ikke adgang til andre repos (prøv at logge ind som kunden og åbn et andet repo: 404)
 - [ ] GitHub-appen er installeret **kun** på dette repo (Org → Settings → GitHub Apps → Configure)
-- [ ] `TEMPLATE_READ_TOKEN` er læse-only på kun `iplo-template`, og dens udløbsdato er skrevet i kalenderen
-- [ ] CI er grøn (ikke «TEMPLATE_READ_TOKEN mangler»)
+- [ ] CI er grøn
 - [ ] `/admin` kræver mailkode, og en ukendt adresse afvises
 - [ ] `https://<projekt>.pages.dev/admin` er også bag Access
 - [ ] `/admin` åbner uden «Refused to…» i konsollen (CSP)

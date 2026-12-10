@@ -11,18 +11,7 @@ permissions:
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
-    env:
-      # Read-only token for the private repo iplodk/iplo-template.
-      # Created by hand, see docs/sikkerhed.md ("Adgang til skabelonen").
-      TEMPLATE_READ_TOKEN: ${{ secrets.TEMPLATE_READ_TOKEN }}
     steps:
-      - name: Require TEMPLATE_READ_TOKEN
-        run: |
-          if [ -z "$TEMPLATE_READ_TOKEN" ]; then
-            echo "::error title=TEMPLATE_READ_TOKEN mangler::Skabelonen iplodk/iplo-template er privat, og denne workflow har ikke fået en læse-token. Opret secretten TEMPLATE_READ_TOKEN (repo- eller organisations-secret) med en fine-grained token, der kun har Contents: read på iplodk/iplo-template. Se docs/sikkerhed.md. (Pull requests fra forks og Dependabot får ikke secrets, så her fejler jobbet altid.)"
-            exit 1
-          fi
-
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
@@ -30,14 +19,8 @@ jobs:
           node-version: 22
           cache: npm
 
-      # The git rewrite lives only in environment variables of this step, so
-      # the token is never written to disk (not in ~/.gitconfig, not in the lockfile).
-      - name: Install dependencies
-        env:
-          GIT_CONFIG_COUNT: '1'
-          GIT_CONFIG_KEY_0: url.https://x-access-token:${{ secrets.TEMPLATE_READ_TOKEN }}@github.com/.insteadOf
-          GIT_CONFIG_VALUE_0: https://github.com/
-        run: npm ci
+      # The template iplodk/iplo-template is public, so npm ci needs no token.
+      - run: npm ci
 
       - run: npm test
 

@@ -47,9 +47,8 @@ test('skeleton /admin CSP is strict and /admin is noindex', () => {
   assert.match(read('public/robots.txt'), /Disallow: \/admin\//);
 });
 
-test('skeleton CI fails clearly without TEMPLATE_READ_TOKEN and never writes the token to disk', () => {
+test('skeleton CI needs no secret, because the template is public', () => {
   const ci = read('.github/workflows/ci.yml');
-  assert.match(ci, /TEMPLATE_READ_TOKEN mangler/);
-  assert.match(ci, /GIT_CONFIG_KEY_0/);
-  assert.doesNotMatch(ci, /git config --global/);
+  assert.match(ci, /run: npm ci/);
+  assert.doesNotMatch(ci, /secrets\.|TEMPLATE_READ_TOKEN/);
 });
